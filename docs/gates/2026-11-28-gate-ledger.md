@@ -1,0 +1,42 @@
+# Gate ledger — Pi Next Hackathon / Pi Shoreline
+
+- Date: 2026-11-28
+- Pass: closing (build reported green; orchestrator committed through `2c6b5a6`, demo tollgate `6c833d1`)
+- One ledger per campaign — extend this file, never fork another.
+- Invariant: no gate executes until the user names that gate (or an explicitly named batch). Silence is a no.
+
+## Session card (re-probed in this session)
+
+| Tollgate row | Result |
+|---|---|
+| 5 — browser MCP (`claude-in-chrome`) | FAIL — no browser tool exposed in this session |
+| 6 — computer-use | FAIL — no computer-use tool exposed |
+| 7 — email inbox | FAIL — no inbox tool exposed |
+| 8 — wallet / burner permission | N-A — Pi app has no wallet or payment rail |
+| 15 — cross-session env store | PASS — `~/.bashrc` writable; secret values never enter the repo |
+
+Consequence: browser-dependent Tier-A gates are classified A but their **status is blocked** until the granting tool is available or the user performs the gate directly. No gate below was executed.
+
+## Gate inventory
+
+| # | Gate | Tier | Pass | Tool plan | Human moment | Risk note | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | `ship-and-handoff:4.4` prep — write `docs/gates/pi-sandbox-accounts.md`, pass `npm run check:registration` | A | closing | Bash + npm gate | none | Checklist only; no uid, username or token in repo | pending — awaiting consent |
+| 2 | Developer Web Console sandbox app, two genuine sandbox Pi accounts (sender + recipient), registered development URL, Pi Sign-in verified in Pi Browser (4.4 human actions) | C | closing | human in Pi Browser + Developer Web Console | user creates both accounts, verifies sign-in, registers URL | Identity accounts; credentials stay in user-held storage | pending — human-only; prerequisite for the real money shot |
+| 3 | Pi Platform API key issuance (`PI_API_KEY`) | A | closing | `claude-in-chrome` + granted inbox (CAPTCHA/OTP inline) | none | Store under the env-var name in a git-ignored `.env` / shell profile; never commit | blocked — rows 5 and 7 FAIL; user may do directly |
+| 4 | `ship-and-handoff:4.5` prep — write `docs/gates/deployment.md`, pass `npm run check:deploy` | A | closing | Bash + npm gate | none | Only public URLs recorded; no invented values | pending — awaiting consent |
+| 5 | MongoDB Atlas M0 + free Node-capable PaaS signup, env vars (`PI_MODE=sandbox`, `MONGODB_URI`, `PI_API_KEY`, `PI_BASE_URL`, `PORT`, `PRIVACY_CONTACT_EMAIL`), deploy | A | closing | `claude-in-chrome` + Bash/`gh` + granted inbox | none | $0 free tiers only; secret values set in provider UI, never in repo | blocked — rows 5 and 7 FAIL; user may do directly |
+| 6 | Flip `orjinameh/pi-shoreline` private → public | A | closing | `gh` (identity re-read via `gh auth status` first) | none | Intentional source exposure at submission time | pending — awaiting consent |
+| 7 | Capture preview images from the running app; record live URL, privacy URL, logo URL, preview URLs in `docs/gates/deployment.md` | A | closing | Playwright (available via shell) + Bash | none | Public URLs only | blocked — depends on gate 5 |
+| 8 | Demo video production | — | closing | demo-studio seat (not concierge) | — | Submission draft's `demo video URL` comes from here | blocked — demo-studio tollgate FAIL (row 10 ffmpeg, row 5 browser MCP) and gate 2 |
+| 9 | Resolve all `TBD-post-build:` lines in `docs/gates/submission-draft.md` and `README.md`, pass `npm run check:submission` | A | closing | Bash + npm gate | none | Needs gates 5, 7 and 8; never invent URLs | blocked — dependencies unresolved |
+| 10 | Fill Developer Web Console submission form and save platform draft | A | closing | `claude-in-chrome` (live identity re-read first) | none | No submit yet; form only | blocked — gates 8 and 9 plus row 5 FAIL |
+| 11 | Final Submit before 2027-01-05 23:59 PT / 2027-01-06 07:59 UTC | C | closing | human | user presses Submit in the Developer Web Console | Irreversible | pending — human-only |
+
+## Recommended order
+
+Dependencies first: **2** (human accounts) → **3/5** (key, signup, deploy) → **6** (public repo) → **7/8** (preview images and video) → **9** (resolve draft) → **10** (form draft) → **11** (human Submit). Gates 1 and 4 are documentation prep only and can be run as soon as consented.
+
+## Consent record
+
+None yet. No gate in this ledger has been executed.
