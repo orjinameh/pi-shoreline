@@ -47,6 +47,22 @@ The user supplied `https://pi-shoreline.vercel.app` as a deploy URL. Read-only p
 
 The deploy is therefore **not accepted as a completed gate**. Gates 1 and 4 were consented by the user but not executed; they remain pending until the redeploy is verified.
 
+## Root cause and fix (2026-11-28, after live re-probe)
+
+The fast `/api/session` 500 was **not** only a missing `MONGODB_URI`. In a production
+Next.js build, `instrumentation.ts` and route handlers are bundled separately, so
+module-scoped dependency state was never visible to the routes: every API call that
+needed the session store or repository failed with `API dependencies are not
+configured`. Reproduced locally in a production build with `PI_MODE=mock` (a valid
+config), then fixed by sharing dependencies and boot errors through `globalThis`.
+
+Boot failures are now caught instead of taking down the server: public pages and
+unauthenticated `/api/session` still respond, and `/api/health` reports the exact
+sanitized reason (invalid mode, malformed URI, unreachable Atlas, etc.). Verified
+locally in production builds for both a valid mock config and a deliberately broken
+Mongo URI; unit 58/58 and Playwright 12/12 remain green. A redeploy is still required
+before the live URL can be accepted.
+
 ## Consent record
 
 Gates 1 and 4: user consented on 2026-11-28; execution deferred pending a working redeploy. Gate 6: user consented and executed 2026-11-28. All other gates: no consent.

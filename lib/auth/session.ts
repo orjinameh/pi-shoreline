@@ -90,18 +90,25 @@ export interface ApiDependencies {
 export const SESSION_COOKIE = 'pi_session';
 export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 
-let activeDependencies: ApiDependencies | null = null;
+interface PiShorelineGlobals {
+  __piShorelineApiDependencies__?: ApiDependencies;
+}
+
+// Next.js bundles instrumentation separately from route handlers. Module-level
+// state is therefore not shared in a production build; globalThis is.
+const globals = globalThis as typeof globalThis & PiShorelineGlobals;
 
 /** Called by the server composition root at boot and by unit tests with mocks. */
 export function setApiDependencies(dependencies: ApiDependencies): void {
-  activeDependencies = dependencies;
+  globals.__piShorelineApiDependencies__ = dependencies;
 }
 
 export function getApiDependencies(): ApiDependencies {
-  if (activeDependencies === null) {
+  const dependencies = globals.__piShorelineApiDependencies__;
+  if (dependencies === undefined) {
     throw new Error('API dependencies are not configured; call setApiDependencies at boot');
   }
-  return activeDependencies;
+  return dependencies;
 }
 
 function readCookie(request: Request, name: string): string | null {

@@ -14,3 +14,6 @@ purposes only. Values live in the provider UI or in a local `.env.local`, never 
 
 The privacy deletion-request address is configured in the same provider UI with the
 `PRIVACY_CONTACT_EMAIL` name; no address value is recorded here.
+
+A sanitized boot diagnostic is served by the `/api/health` route. It reports modes,
+schemes and boot errors only; connection strings and credential values are redacted.
