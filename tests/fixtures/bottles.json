@@ -1,0 +1,72 @@
+[
+  {
+    "id": "bottle-guest-shore-1",
+    "senderUid": "pioneer-sender",
+    "senderUsername": "verified-sender.pi",
+    "recipientUid": "pioneer-recipient",
+    "note": "The shore is public; this note is not.",
+    "status": "sent",
+    "createdAt": "2026-11-28T09:00:00.000Z",
+    "openedAt": null,
+    "reply": null,
+    "replyBottleId": null,
+    "replyToId": null
+  },
+  {
+    "id": "bottle-sent-1",
+    "senderUid": "pioneer-sender",
+    "senderUsername": "verified-sender.pi",
+    "recipientUid": "pioneer-recipient",
+    "note": "Compose to sent: waiting to be opened.",
+    "status": "sent",
+    "createdAt": "2026-11-28T09:05:00.000Z",
+    "openedAt": null,
+    "reply": null,
+    "replyBottleId": null,
+    "replyToId": null
+  },
+  {
+    "id": "bottle-opened-1",
+    "senderUid": "pioneer-recipient",
+    "senderUsername": "verified-recipient.pi",
+    "recipientUid": "pioneer-sender",
+    "note": "Opened by the recipient; reply still pending.",
+    "status": "opened",
+    "createdAt": "2026-11-28T09:10:00.000Z",
+    "openedAt": "2026-11-28T09:12:00.000Z",
+    "reply": null,
+    "replyBottleId": null,
+    "replyToId": null
+  },
+  {
+    "id": "bottle-replied-1",
+    "senderUid": "pioneer-sender",
+    "senderUsername": "verified-sender.pi",
+    "recipientUid": "pioneer-recipient",
+    "note": "Sender return: the reply really came back.",
+    "status": "replied",
+    "createdAt": "2026-11-28T09:15:00.000Z",
+    "openedAt": "2026-11-28T09:16:00.000Z",
+    "reply": {
+      "text": "It landed, and I kept it.",
+      "authorUid": "pioneer-recipient",
+      "authorUsername": "verified-recipient.pi",
+      "createdAt": "2026-11-28T09:18:00.000Z"
+    },
+    "replyBottleId": "bottle-reply-bottle-1",
+    "replyToId": null
+  },
+  {
+    "id": "bottle-reply-bottle-1",
+    "senderUid": "pioneer-recipient",
+    "senderUsername": "verified-recipient.pi",
+    "recipientUid": "pioneer-sender",
+    "note": "Repeat loop: this new bottle can be replied to again.",
+    "status": "sent",
+    "createdAt": "2026-11-28T09:18:00.000Z",
+    "openedAt": null,
+    "reply": null,
+    "replyBottleId": null,
+    "replyToId": "bottle-replied-1"
+  }
+]
