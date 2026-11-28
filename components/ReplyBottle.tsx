@@ -2,16 +2,24 @@
 
 import type { JSX } from 'react';
 import Link from 'next/link';
-import { motion, type CustomValueType } from 'framer-motion';
+import { motion, useReducedMotion, type CustomValueType } from 'framer-motion';
 import { MOTION } from '../lib/motion/constants';
+import { ReducedMotionFallback } from './ReducedMotionFallback';
 
 // Requires: interface BottleReply { text: string; authorUid: string; authorUsername: string; createdAt: string }
+// Requires: function ReplyBottle(props: ReplyBottleProps): JSX.Element
+// Requires: const MOTION: { durationMs: 1200; spring: { type: 'spring'; stiffness: 180; damping: 18 }; inkEase: [0.22, 1, 0.36, 1]; reducedMs: 200 }
 type BottleStatus = 'sent' | 'opened' | 'replied';
 interface BottleReply { text: string; authorUid: string; authorUsername: string; createdAt: string }
 interface ReplyBottleProps { id: string; status: BottleStatus; note: string; reply: BottleReply | null; href?: string; autoPlay?: boolean }
 
 // Provides: function ReplyBottle(props: ReplyBottleProps): JSX.Element
 export function ReplyBottle(props: ReplyBottleProps): JSX.Element {
+  const prefersReducedMotion = useReducedMotion();
+  if (prefersReducedMotion === true) {
+    return <ReducedMotionFallback {...props} />;
+  }
+
   const state: BottleStatus = props.status;
   const verifiedReply: BottleReply | null = props.reply;
   const shouldAnimate = state === 'replied' && verifiedReply !== null && props.autoPlay !== false;
