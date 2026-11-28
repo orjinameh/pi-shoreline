@@ -1,0 +1,894 @@
+{
+  "project": "pi-shoreline",
+  "spec": "docs/superpowers/specs/2026-11-28-pi-shoreline-design.md",
+  "subsystems": [
+    "domain-and-api",
+    "foundation",
+    "ship-and-handoff",
+    "shore-and-motion"
+  ],
+  "tasks": [
+    {
+      "id": "domain-and-api:2.1",
+      "subsystem": "domain-and-api",
+      "title": "Pure bottle domain transitions and ownership checks",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-domain-and-api.md",
+      "depends_on": [
+        "foundation:1.1",
+        "foundation:1.3"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "lib/bottle/domain.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/unit/bottle-domain.test.ts"
+        ]
+      },
+      "provides": [
+        "function createBottle(input: NewBottleInput, now: () => string): BottleRecord",
+        "function assertCanOpen(bottle: BottleRecord, uid: string): void",
+        "function assertCanReply(bottle: BottleRecord, uid: string): void",
+        "function openBottle(bottle: BottleRecord, at: string): BottleRecord",
+        "function replyToBottle(bottle: BottleRecord, input: { text: string; authorUid: string; authorUsername: string; at: string; replyBottleId: string }): { original: BottleRecord; replyBottle: BottleRecord }",
+        "function buildInbox(bottles: BottleRecord[], uid: string): { sent: BottleRecord[]; received: BottleRecord[]; replied: BottleRecord[] }"
+      ],
+      "requires": [
+        "interface BottleRecord { id: string; senderUid: string; senderUsername: string; recipientUid: string; note: string; status: BottleStatus; createdAt: string; openedAt: string | null; reply: BottleReply | null; replyBottleId: string | null; replyToId: string | null; }",
+        "interface NewBottleInput { senderUid: string; senderUsername: string; recipientUid: string; note: string; replyToId?: string | null }",
+        "test:unit"
+      ],
+      "gate": {
+        "run": "npx vitest run tests/unit/bottle-domain.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(domain): add bottle transitions and ownership checks",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "domain-and-api:2.2",
+      "subsystem": "domain-and-api",
+      "title": "Pi session enforcement and auth routes",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-domain-and-api.md",
+      "depends_on": [
+        "foundation:1.1",
+        "foundation:1.4",
+        "domain-and-api:2.1"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "lib/auth/session.ts",
+          "app/api/auth/verify/route.ts",
+          "app/api/session/route.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/unit/auth-route.test.ts"
+        ]
+      },
+      "provides": [
+        "function getSession(request: Request): Promise<SessionRecord | null>",
+        "function getApiDependencies(): ApiDependencies",
+        "function setApiDependencies(deps: ApiDependencies): void",
+        "POST /api/auth/verify",
+        "GET /api/session"
+      ],
+      "requires": [
+        "interface PiPlatform { verifyAccessToken(accessToken: string): Promise<PiIdentity>; notify(input: NotifyInput): Promise<NotifyResult>; }",
+        "interface SessionStore { create(identity: PiIdentity): Promise<SessionRecord>; get(token: string): Promise<SessionRecord | null>; }",
+        "test:unit"
+      ],
+      "gate": {
+        "run": "npx vitest run tests/unit/auth-route.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(api): add Pi token verification and session routes",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "domain-and-api:2.3",
+      "subsystem": "domain-and-api",
+      "title": "Send, inbox, detail and open routes",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-domain-and-api.md",
+      "depends_on": [
+        "foundation:1.3",
+        "foundation:1.4",
+        "domain-and-api:2.1",
+        "domain-and-api:2.2"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "app/api/bottles/route.ts",
+          "app/api/bottles/[id]/route.ts",
+          "app/api/bottles/[id]/open/route.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/unit/bottle-routes.test.ts"
+        ]
+      },
+      "provides": [
+        "POST /api/bottles",
+        "GET /api/bottles",
+        "GET /api/bottles/:id",
+        "POST /api/bottles/:id/open"
+      ],
+      "requires": [
+        "function createBottle(input: NewBottleInput, now: () => string): BottleRecord",
+        "function assertCanOpen(bottle: BottleRecord, uid: string): void",
+        "function openBottle(bottle: BottleRecord, at: string): BottleRecord",
+        "function buildInbox(bottles: BottleRecord[], uid: string): { sent: BottleRecord[]; received: BottleRecord[]; replied: BottleRecord[] }",
+        "function getSession(request: Request): Promise<SessionRecord | null>",
+        "interface BottleRepository { insert(input: NewBottleInput): Promise<BottleRecord>; findById(id: string): Promise<BottleRecord | null>; listForUser(uid: string): Promise<BottleRecord[]>; markOpened(id: string, at: string): Promise<BottleRecord | null>; attachReply(id: string, reply: BottleReply, replyBottleId: string): Promise<BottleRecord | null>; findState(id: string): Promise<BottleState | null>; }",
+        "interface PiPlatform { verifyAccessToken(accessToken: string): Promise<PiIdentity>; notify(input: NotifyInput): Promise<NotifyResult>; }"
+      ],
+      "gate": {
+        "run": "npx vitest run tests/unit/bottle-routes.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(api): add send, inbox, detail and open bottle routes",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "domain-and-api:2.4",
+      "subsystem": "domain-and-api",
+      "title": "Reply route with atomic two-sided record",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-domain-and-api.md",
+      "depends_on": [
+        "foundation:1.3",
+        "foundation:1.4",
+        "domain-and-api:2.1",
+        "domain-and-api:2.2",
+        "domain-and-api:2.3"
+      ],
+      "effort": "xhigh",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "app/api/bottles/[id]/reply/route.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/unit/reply-route.test.ts"
+        ]
+      },
+      "provides": [
+        "POST /api/bottles/:id/reply"
+      ],
+      "requires": [
+        "function assertCanReply(bottle: BottleRecord, uid: string): void",
+        "function replyToBottle(bottle: BottleRecord, input: { text: string; authorUid: string; authorUsername: string; at: string; replyBottleId: string }): { original: BottleRecord; replyBottle: BottleRecord }",
+        "function getSession(request: Request): Promise<SessionRecord | null>",
+        "interface BottleRepository { insert(input: NewBottleInput): Promise<BottleRecord>; findById(id: string): Promise<BottleRecord | null>; listForUser(uid: string): Promise<BottleRecord[]>; markOpened(id: string, at: string): Promise<BottleRecord | null>; attachReply(id: string, reply: BottleReply, replyBottleId: string): Promise<BottleRecord | null>; findState(id: string): Promise<BottleState | null>; }",
+        "interface PiPlatform { verifyAccessToken(accessToken: string): Promise<PiIdentity>; notify(input: NotifyInput): Promise<NotifyResult>; }"
+      ],
+      "gate": {
+        "run": "npx vitest run tests/unit/reply-route.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(api): add identity-verified reply with durable return bottle",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "domain-and-api:2.5",
+      "subsystem": "domain-and-api",
+      "title": "State polling and retryable notification delivery",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-domain-and-api.md",
+      "depends_on": [
+        "foundation:1.2",
+        "foundation:1.3",
+        "foundation:1.4",
+        "domain-and-api:2.2",
+        "domain-and-api:2.4"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "app/api/bottles/[id]/state/route.ts",
+          "app/api/bottles/[id]/notify-retry/route.ts",
+          "instrumentation.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/unit/state-route.test.ts"
+        ]
+      },
+      "provides": [
+        "GET /api/bottles/:id/state",
+        "POST /api/bottles/:id/notify-retry",
+        "function register(): Promise<void>"
+      ],
+      "requires": [
+        "function getSession(request: Request): Promise<SessionRecord | null>",
+        "function loadConfig(env: NodeJS.ProcessEnv): AppConfig",
+        "function createMongoRepository(uri: string): Promise<BottleRepository>",
+        "function createMockRepository(seed: BottleRecord[]): BottleRepository",
+        "function createRealPiPlatform(config: AppConfig): PiPlatform",
+        "function createMockPiPlatform(): PiPlatform",
+        "function createMongoSessionStore(uri: string): Promise<SessionStore>",
+        "function createMockSessionStore(): SessionStore",
+        "interface BottleRepository { insert(input: NewBottleInput): Promise<BottleRecord>; findById(id: string): Promise<BottleRecord | null>; listForUser(uid: string): Promise<BottleRecord[]>; markOpened(id: string, at: string): Promise<BottleRecord | null>; attachReply(id: string, reply: BottleReply, replyBottleId: string): Promise<BottleRecord | null>; findState(id: string): Promise<BottleState | null>; }",
+        "interface PiPlatform { verifyAccessToken(accessToken: string): Promise<PiIdentity>; notify(input: NotifyInput): Promise<NotifyResult>; }"
+      ],
+      "gate": {
+        "run": "npx vitest run tests/unit/state-route.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(api): add reply-state polling and notification retry",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "foundation:1.1",
+      "subsystem": "foundation",
+      "title": "Scaffold Next.js app, strict TS and test scripts",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-foundation.md",
+      "depends_on": [],
+      "effort": "low",
+      "model_tier": "fast",
+      "files": {
+        "create": [
+          "package.json",
+          "tsconfig.json",
+          "vitest.config.ts",
+          "playwright.config.ts",
+          ".env.example",
+          ".gitignore",
+          "app/layout.tsx",
+          "app/globals.css",
+          "app/page.tsx"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "test:unit",
+        "test:e2e",
+        "typecheck"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npm run typecheck",
+        "expect": "PASS"
+      },
+      "commit": "chore: scaffold Next.js app with strict TypeScript and test scripts",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "foundation:1.2",
+      "subsystem": "foundation",
+      "title": "Config loader and Pi SDK script loader",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-foundation.md",
+      "depends_on": [
+        "foundation:1.1"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "lib/config.ts",
+          "components/PiSdkLoader.tsx"
+        ],
+        "modify": [],
+        "test": [
+          "tests/unit/config.test.ts"
+        ]
+      },
+      "provides": [
+        "function loadConfig(env: NodeJS.ProcessEnv): AppConfig",
+        "interface AppConfig { piMode: PiMode; mongoUri: string; piApiKey?: string; piBaseUrl: string; port: number }",
+        "function PiSdkLoader(): JSX.Element"
+      ],
+      "requires": [
+        "test:unit"
+      ],
+      "gate": {
+        "run": "npx vitest run tests/unit/config.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(foundation): add config loader and Pi SDK script loader",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "foundation:1.3",
+      "subsystem": "foundation",
+      "title": "Bottle types, MongoDB repository, mock repository and fixtures",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-foundation.md",
+      "depends_on": [
+        "foundation:1.1",
+        "foundation:1.2"
+      ],
+      "effort": "high",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "lib/bottle/types.ts",
+          "lib/bottle/repository.ts",
+          "lib/bottle/mongo-repository.ts",
+          "lib/bottle/mock-repository.ts",
+          "tests/fixtures/bottles.json"
+        ],
+        "modify": [],
+        "test": [
+          "tests/unit/repository.test.ts"
+        ]
+      },
+      "provides": [
+        "type BottleStatus = 'sent' | 'opened' | 'replied';",
+        "interface BottleReply { text: string; authorUid: string; authorUsername: string; createdAt: string }",
+        "interface BottleRecord { id: string; senderUid: string; senderUsername: string; recipientUid: string; note: string; status: BottleStatus; createdAt: string; openedAt: string | null; reply: BottleReply | null; replyBottleId: string | null; replyToId: string | null; }",
+        "interface NewBottleInput { senderUid: string; senderUsername: string; recipientUid: string; note: string; replyToId?: string | null }",
+        "interface BottleState { status: BottleStatus; reply: BottleReply | null; replyBottleId: string | null; updatedAt: string }",
+        "interface BottleRepository { insert(input: NewBottleInput): Promise<BottleRecord>; findById(id: string): Promise<BottleRecord | null>; listForUser(uid: string): Promise<BottleRecord[]>; markOpened(id: string, at: string): Promise<BottleRecord | null>; attachReply(id: string, reply: BottleReply, replyBottleId: string): Promise<BottleRecord | null>; findState(id: string): Promise<BottleState | null>; }",
+        "function createMongoRepository(uri: string): Promise<BottleRepository>",
+        "function createMockRepository(seed: BottleRecord[]): BottleRepository",
+        "tests/fixtures/bottles.json"
+      ],
+      "requires": [
+        "function loadConfig(env: NodeJS.ProcessEnv): AppConfig",
+        "test:unit"
+      ],
+      "gate": {
+        "run": "npx vitest run tests/unit/repository.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(foundation): add durable bottle repository and mock fixtures",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "foundation:1.4",
+      "subsystem": "foundation",
+      "title": "Pi platform adapter and session store",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-foundation.md",
+      "depends_on": [
+        "foundation:1.1",
+        "foundation:1.2"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "lib/pi/platform.ts",
+          "lib/pi/real.ts",
+          "lib/pi/mock.ts",
+          "lib/session/types.ts",
+          "lib/session/mongo-store.ts",
+          "lib/session/mock-store.ts"
+        ],
+        "modify": [],
+        "test": [
+          "tests/unit/pi-platform.test.ts"
+        ]
+      },
+      "provides": [
+        "interface PiIdentity { uid: string; username: string }",
+        "interface NotifyInput { userUid: string; title: string; body: string; subroute: string }",
+        "interface NotifyResult { delivered: boolean; error?: string }",
+        "interface PiPlatform { verifyAccessToken(accessToken: string): Promise<PiIdentity>; notify(input: NotifyInput): Promise<NotifyResult>; }",
+        "function createRealPiPlatform(config: AppConfig): PiPlatform",
+        "function createMockPiPlatform(): PiPlatform",
+        "interface SessionRecord { token: string; uid: string; username: string; expiresAt: string }",
+        "interface SessionStore { create(identity: PiIdentity): Promise<SessionRecord>; get(token: string): Promise<SessionRecord | null>; }",
+        "function createMongoSessionStore(uri: string): Promise<SessionStore>",
+        "function createMockSessionStore(): SessionStore"
+      ],
+      "requires": [
+        "function loadConfig(env: NodeJS.ProcessEnv): AppConfig",
+        "test:unit"
+      ],
+      "gate": {
+        "run": "npx vitest run tests/unit/pi-platform.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(foundation): add Pi platform adapter and session store",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "foundation:1.5",
+      "subsystem": "foundation",
+      "title": "Conformance check scripts",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-foundation.md",
+      "depends_on": [
+        "foundation:1.1"
+      ],
+      "effort": "low",
+      "model_tier": "fast",
+      "files": {
+        "create": [
+          "scripts/check-readme.mjs",
+          "scripts/check-human-gates.mjs",
+          "scripts/check-registration.mjs",
+          "scripts/check-deploy.mjs",
+          "scripts/check-submission.mjs"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "check:readme",
+        "check:human-gates",
+        "check:registration",
+        "check:deploy",
+        "check:submission"
+      ],
+      "requires": [
+        "test:unit"
+      ],
+      "gate": {
+        "run": "npm run check:human-gates",
+        "expect": "PASS"
+      },
+      "commit": "chore: add mechanical checks for human gates and README schema",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "ship-and-handoff:4.1",
+      "subsystem": "ship-and-handoff",
+      "title": "Privacy policy, logo and compliance page",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-ship-and-handoff.md",
+      "depends_on": [
+        "shore-and-motion:3.1"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "app/privacy/page.tsx",
+          "public/logo.svg",
+          "tests/e2e/privacy.spec.ts"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "function PrivacyPage(): JSX.Element",
+        "public/logo.svg"
+      ],
+      "requires": [
+        "function GuestShore(): JSX.Element"
+      ],
+      "gate": {
+        "run": "npx playwright test tests/e2e/privacy.spec.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(compliance): add privacy policy and Pi-guideline logo",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "ship-and-handoff:4.2",
+      "subsystem": "ship-and-handoff",
+      "title": "Deploy configuration and environment contract",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-ship-and-handoff.md",
+      "depends_on": [
+        "foundation:1.2",
+        "foundation:1.5",
+        "domain-and-api:2.2",
+        "ship-and-handoff:4.1"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "next.config.ts",
+          "docs/gates/env-vars.md",
+          "tests/unit/deploy-config.test.ts"
+        ],
+        "modify": [
+          ".env.example"
+        ],
+        "test": []
+      },
+      "provides": [
+        "docs/gates/env-vars.md",
+        "next.config.ts headers"
+      ],
+      "requires": [
+        "function loadConfig(env: NodeJS.ProcessEnv): AppConfig",
+        "check:human-gates"
+      ],
+      "gate": {
+        "run": "npx vitest run tests/unit/deploy-config.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(deploy): add PiNet CSP headers and environment contract",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "ship-and-handoff:4.3",
+      "subsystem": "ship-and-handoff",
+      "title": "Schema-locked README (R1-web-app v1)",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-ship-and-handoff.md",
+      "depends_on": [
+        "foundation:1.5",
+        "shore-and-motion:3.6",
+        "ship-and-handoff:4.2"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "README.md"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "README.md"
+      ],
+      "requires": [
+        "check:readme"
+      ],
+      "gate": {
+        "run": "npm run check:readme",
+        "expect": "PASS"
+      },
+      "commit": "docs: add schema-locked R1 web-app README",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "ship-and-handoff:4.4",
+      "subsystem": "ship-and-handoff",
+      "title": "Provision Pi Developer Web Console app and two sandbox accounts — HUMAN GATE",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-ship-and-handoff.md",
+      "depends_on": [
+        "foundation:1.5",
+        "ship-and-handoff:4.2"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "docs/gates/pi-sandbox-accounts.md"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "docs/gates/pi-sandbox-accounts.md"
+      ],
+      "requires": [
+        "check:human-gates"
+      ],
+      "gate": {
+        "run": "npm run check:registration",
+        "expect": "PASS"
+      },
+      "commit": "docs: record Pi sandbox registration prerequisites",
+      "human_gate": true,
+      "gate_profile": "account",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "ship-and-handoff:4.5",
+      "subsystem": "ship-and-handoff",
+      "title": "Provision MongoDB Atlas M0 and free PaaS deploy — HUMAN GATE",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-ship-and-handoff.md",
+      "depends_on": [
+        "ship-and-handoff:4.4",
+        "ship-and-handoff:4.3"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "docs/gates/deployment.md"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "docs/gates/deployment.md"
+      ],
+      "requires": [
+        "docs/gates/pi-sandbox-accounts.md"
+      ],
+      "gate": {
+        "run": "npm run check:deploy",
+        "expect": "PASS"
+      },
+      "commit": "docs: record free-tier deployment prerequisites",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "ship-and-handoff:4.6",
+      "subsystem": "ship-and-handoff",
+      "title": "Resolve submission draft and paste into Developer Web Console — HUMAN GATE",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-ship-and-handoff.md",
+      "depends_on": [
+        "ship-and-handoff:4.5",
+        "ship-and-handoff:4.3"
+      ],
+      "effort": "low",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "docs/gates/submission-draft.md"
+        ],
+        "test": []
+      },
+      "provides": [
+        "docs/gates/submission-draft.md resolved"
+      ],
+      "requires": [
+        "docs/gates/deployment.md"
+      ],
+      "gate": {
+        "run": "npm run check:submission",
+        "expect": "PASS"
+      },
+      "commit": "docs: resolve submission draft build-time facts",
+      "human_gate": true,
+      "gate_profile": "submission",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "shore-and-motion:3.1",
+      "subsystem": "shore-and-motion",
+      "title": "Guest shore and Pi sign-in",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-shore-and-motion.md",
+      "depends_on": [
+        "foundation:1.2",
+        "domain-and-api:2.2"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "components/GuestShore.tsx",
+          "components/SignInButton.tsx",
+          "tests/e2e/guest-shore.spec.ts"
+        ],
+        "modify": [
+          "app/page.tsx"
+        ],
+        "test": []
+      },
+      "provides": [
+        "function GuestShore(): JSX.Element",
+        "function SignInButton(): JSX.Element"
+      ],
+      "requires": [
+        "GET /api/session",
+        "function PiSdkLoader(): JSX.Element"
+      ],
+      "gate": {
+        "run": "npx playwright test tests/e2e/guest-shore.spec.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(ui): add guest shore and Pi sign-in",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "shore-and-motion:3.2",
+      "subsystem": "shore-and-motion",
+      "title": "Compose, sent-pending state and inbox views",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-shore-and-motion.md",
+      "depends_on": [
+        "foundation:1.3",
+        "domain-and-api:2.3",
+        "shore-and-motion:3.1"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "app/compose/page.tsx",
+          "app/shore/page.tsx",
+          "components/ComposeBottle.tsx",
+          "components/InboxView.tsx",
+          "tests/e2e/compose-inbox.spec.ts"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "function ComposeBottle(): JSX.Element",
+        "function InboxView(props: { bottles: BottleRecord[]; uid: string }): JSX.Element"
+      ],
+      "requires": [
+        "POST /api/bottles",
+        "GET /api/bottles",
+        "interface BottleRecord { id: string; senderUid: string; senderUsername: string; recipientUid: string; note: string; status: BottleStatus; createdAt: string; openedAt: string | null; reply: BottleReply | null; replyBottleId: string | null; replyToId: string | null; }"
+      ],
+      "gate": {
+        "run": "npx playwright test tests/e2e/compose-inbox.spec.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(ui): add compose, pending and inbox states",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "shore-and-motion:3.3",
+      "subsystem": "shore-and-motion",
+      "title": "Recipient open and reply view",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-shore-and-motion.md",
+      "depends_on": [
+        "foundation:1.3",
+        "domain-and-api:2.3",
+        "domain-and-api:2.4",
+        "shore-and-motion:3.2"
+      ],
+      "effort": "high",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "app/bottle/[id]/page.tsx",
+          "components/RecipientBottleView.tsx",
+          "tests/e2e/open-reply.spec.ts"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "function RecipientBottleView(props: { id: string }): JSX.Element"
+      ],
+      "requires": [
+        "POST /api/bottles/:id/open",
+        "POST /api/bottles/:id/reply"
+      ],
+      "gate": {
+        "run": "npx playwright test tests/e2e/open-reply.spec.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(ui): add recipient open and verified reply flow",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "shore-and-motion:3.4",
+      "subsystem": "shore-and-motion",
+      "title": "Signature money shot: spring return with SVG wet-ink unfurl",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-shore-and-motion.md",
+      "depends_on": [
+        "foundation:1.3",
+        "domain-and-api:2.5",
+        "shore-and-motion:3.3"
+      ],
+      "effort": "xhigh",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "components/ReplyBottle.tsx",
+          "lib/motion/constants.ts",
+          "tests/e2e/money-shot.spec.ts"
+        ],
+        "modify": [
+          "app/shore/page.tsx"
+        ],
+        "test": []
+      },
+      "provides": [
+        "function ReplyBottle(props: ReplyBottleProps): JSX.Element",
+        "const MOTION: { durationMs: 1200; spring: { type: 'spring'; stiffness: 180; damping: 18 }; inkEase: [0.22, 1, 0.36, 1]; reducedMs: 200 }"
+      ],
+      "requires": [
+        "tests/fixtures/bottles.json",
+        "interface BottleReply { text: string; authorUid: string; authorUsername: string; createdAt: string }",
+        "GET /api/bottles/:id/state"
+      ],
+      "gate": {
+        "run": "npx playwright test tests/e2e/money-shot.spec.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(motion): add identity-driven bottle return with wet-ink unfurl",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "shore-and-motion:3.5",
+      "subsystem": "shore-and-motion",
+      "title": "Reduced motion, focus path and non-colour states",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-shore-and-motion.md",
+      "depends_on": [
+        "shore-and-motion:3.4"
+      ],
+      "effort": "high",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "components/ReducedMotionFallback.tsx",
+          "tests/e2e/accessibility.spec.ts"
+        ],
+        "modify": [
+          "components/ReplyBottle.tsx"
+        ],
+        "test": []
+      },
+      "provides": [
+        "function ReducedMotionFallback(props: ReplyBottleProps): JSX.Element"
+      ],
+      "requires": [
+        "function ReplyBottle(props: ReplyBottleProps): JSX.Element",
+        "const MOTION: { durationMs: 1200; spring: { type: 'spring'; stiffness: 180; damping: 18 }; inkEase: [0.22, 1, 0.36, 1]; reducedMs: 200 }"
+      ],
+      "gate": {
+        "run": "npx playwright test tests/e2e/accessibility.spec.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(a11y): add reduced-motion crossfade and keyboard states",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "shore-and-motion:3.6",
+      "subsystem": "shore-and-motion",
+      "title": "Motion performance and offline mock mode",
+      "plan": "docs/superpowers/plans/2026-11-28-pi-shoreline-shore-and-motion.md",
+      "depends_on": [
+        "shore-and-motion:3.4",
+        "shore-and-motion:3.5"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "tests/e2e/performance.spec.ts"
+        ],
+        "modify": [
+          "lib/motion/constants.ts"
+        ],
+        "test": []
+      },
+      "provides": [
+        "const ANIMATED_PROPERTIES: readonly string[]"
+      ],
+      "requires": [
+        "function ReplyBottle(props: ReplyBottleProps): JSX.Element"
+      ],
+      "gate": {
+        "run": "npx playwright test tests/e2e/performance.spec.ts",
+        "expect": "PASS"
+      },
+      "commit": "test(motion): assert transform-only animation and offline fixtures",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    }
+  ]
+}
