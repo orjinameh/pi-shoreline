@@ -4,7 +4,8 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { loadConfig, type AppConfig } from '../../lib/config';
 import { createMongoRepository, closeMongoRepository } from '../../lib/bottle/mongo-repository';
 import { createMockRepository } from '../../lib/bottle/mock-repository';
-import type { BottleRecord, BottleReply, BottleRepository, BottleState, NewBottleInput } from '../../lib/bottle/types';
+import type { BottleRepository } from '../../lib/bottle/repository';
+import type { BottleRecord, BottleReply, BottleState, NewBottleInput } from '../../lib/bottle/types';
 import fixtureData from '../fixtures/bottles.json';
 
 const config: AppConfig = loadConfig({ NODE_ENV: 'test' });
