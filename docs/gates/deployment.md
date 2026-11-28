@@ -6,6 +6,15 @@
 - Privacy policy: https://pi-shoreline.vercel.app/privacy
 - Logo: https://pi-shoreline.vercel.app/logo.svg
 - Public repo: https://github.com/orjinameh/pi-shoreline
+- Preview images captured from the live app on 2026-11-28:
+  - Guest shore (desktop): https://raw.githubusercontent.com/orjinameh/pi-shoreline/main/docs/gates/previews/guest-shore-desktop.png
+  - Guest shore (mobile): https://raw.githubusercontent.com/orjinameh/pi-shoreline/main/docs/gates/previews/guest-shore-mobile.png
+  - Privacy policy: https://raw.githubusercontent.com/orjinameh/pi-shoreline/main/docs/gates/previews/privacy.png
+  - Compose + pending tile (mock data): https://raw.githubusercontent.com/orjinameh/pi-shoreline/main/docs/gates/previews/compose-pending-mock.png
+  - Inbox (mock data): https://raw.githubusercontent.com/orjinameh/pi-shoreline/main/docs/gates/previews/inbox-mock.png
+  - Reply bottle / money-shot UI (mock data): https://raw.githubusercontent.com/orjinameh/pi-shoreline/main/docs/gates/previews/reply-bottle-mock.png
+
+Mock-data captures carry a visible `MOCK DATA PREVIEW` badge. They show interface state only; the real identity-verified money shot still requires two genuine sandbox Pi accounts (gate 2).
 - Deployed commit: `7c93d6d`
 - Provider: Vercel, production deployment from `main`.
 

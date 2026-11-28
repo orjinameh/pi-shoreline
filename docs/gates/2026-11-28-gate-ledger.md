@@ -27,7 +27,7 @@ Consequence: browser-dependent Tier-A gates are classified A but their **status 
 | 4 | `ship-and-handoff:4.5` prep — write `docs/gates/deployment.md`, pass `npm run check:deploy` | A | closing | Bash + npm gate | none | Only public URLs recorded; no invented values | done — 2026-11-28, prep doc written, `npm run check:deploy` PASS |
 | 5 | MongoDB Atlas M0 + free Node-capable PaaS signup, env vars (`PI_MODE=sandbox`, `MONGODB_URI`, `PI_API_KEY`, `PI_BASE_URL`, `PORT`, `PRIVACY_CONTACT_EMAIL`), deploy | A | closing | `claude-in-chrome` + Bash/`gh` + granted inbox | none | $0 free tiers only; secret values set in provider UI, never in repo | blocked — rows 5 and 7 FAIL; user may do directly |
 | 6 | Flip `orjinameh/pi-shoreline` private → public | A | closing | `gh` (identity re-read via `gh auth status` first) | none | Intentional source exposure at submission time | done — 2026-11-28, `gh auth status` confirmed `orjinameh`, `gh repo edit --visibility public` succeeded; verified `orjinameh/pi-shoreline PUBLIC` |
-| 7 | Capture preview images from the running app; record live URL, privacy URL, logo URL, preview URLs in `docs/gates/deployment.md` | A | closing | Playwright (available via shell) + Bash | none | Public URLs only | blocked — depends on gate 5 |
+| 7 | Capture preview images from the running app; record live URL, privacy URL, logo URL, preview URLs in `docs/gates/deployment.md` | A | closing | Playwright (available via shell) + Bash | none | Public URLs only; repo is public | done — 2026-11-28, six live-app captures stored in `docs/gates/previews/`; mock captures visibly badged; URLs recorded in deployment record; `npm run check:deploy` PASS |
 | 8 | Demo video production | — | closing | demo-studio seat (not concierge) | — | Submission draft's `demo video URL` comes from here | blocked — demo-studio tollgate FAIL (row 10 ffmpeg, row 5 browser MCP) and gate 2 |
 | 9 | Resolve all `TBD-post-build:` lines in `docs/gates/submission-draft.md` and `README.md`, pass `npm run check:submission` | A | closing | Bash + npm gate | none | Needs gates 5, 7 and 8; never invent URLs | blocked — dependencies unresolved |
 | 10 | Fill Developer Web Console submission form and save platform draft | A | closing | `claude-in-chrome` (live identity re-read first) | none | No submit yet; form only | blocked — gates 8 and 9 plus row 5 FAIL |
@@ -55,6 +55,10 @@ That finding was superseded after the redeploy of `7c93d6d`. Gates 1 and 4 were 
 - Gate 1 doc `docs/gates/pi-sandbox-accounts.md` and gate 4 doc `docs/gates/deployment.md` were written; both npm prep checks pass.
 - `PI_API_KEY` is still unset, so Notification Center delivery remains blocked; two real sandbox Pi accounts and final registration remain human gate 2.
 
+## Preview captures (gate 7, 2026-11-28)
+
+User consented to public-repo preview images. Six PNGs were captured from the live app with Playwright and stored under `docs/gates/previews/`: desktop and mobile guest shore, privacy page, compose/pending tile, inbox, and reply-bottle money-shot UI. The last three use fixture data and carry a visible `MOCK DATA PREVIEW` badge; they are not a substitute for the real identity-verified money shot. Public raw URLs are recorded in `docs/gates/deployment.md`, and `npm run check:deploy` still passes.
+
 ## Root cause and fix (2026-11-28, after live re-probe)
 
 The fast `/api/session` 500 was **not** only a missing `MONGODB_URI`. In a production
@@ -73,4 +77,4 @@ before the live URL can be accepted.
 
 ## Consent record
 
-Gates 1 and 4: user consented on 2026-11-28 and executed after the redeploy was verified healthy. Gate 6: user consented and executed 2026-11-28. All other gates: no consent.
+Gates 1 and 4: user consented on 2026-11-28 and executed after the redeploy was verified healthy. Gate 6: user consented and executed 2026-11-28. Gate 7: user consented and executed 2026-11-28 after being told the repo is public. All other gates: no consent.
