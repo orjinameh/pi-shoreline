@@ -4,6 +4,7 @@ import type { JSX } from 'react';
 import { useEffect, useState } from 'react';
 import { SignInButton } from './SignInButton';
 import { ShoreIllustration } from './ShoreIllustration';
+import { ShoreMotion } from './ShoreMotion';
 
 // Requires: GET /api/session
 interface SessionPayload {
@@ -34,6 +35,13 @@ export function GuestShore(): JSX.Element {
 
   return (
     <main className="shore" data-testid="guest-shore" aria-label="Pi Shoreline public shore">
+      <header className="shore-header">
+        <div className="brand">
+          <img src="/logo.svg" alt="" width={38} height={38} />
+          <span>Pi Shoreline</span>
+        </div>
+        <span className="sandbox-tag">Sandbox · Pi Browser</span>
+      </header>
       <div className="shore-hero">
         <span className="eyebrow">A reply that outlives the scroll</span>
         <h1>Pi Shoreline</h1>
@@ -46,12 +54,24 @@ export function GuestShore(): JSX.Element {
       <section className="shore-scene" aria-label="Shoreline scene">
         <ShoreIllustration />
       </section>
-      <div className="shore-actions">
-        <p className="shore-stat" data-testid="public-bottle-count">
-          Bottles on the shore: <strong>{count ?? '…'}</strong>
-        </p>
-        {!authenticated && <SignInButton />}
+      <div className="shore-dock">
+        <div className="shore-actions">
+          <p className="shore-stat" data-testid="public-bottle-count">
+            Bottles on the shore: <strong>{count ?? '…'}</strong>
+          </p>
+          {!authenticated && <SignInButton />}
+        </div>
+        <ol className="shore-steps" aria-label="How a bottle returns">
+          <li><span>01</span> Write to one Pioneer</li>
+          <li><span>02</span> A verified human replies</li>
+          <li><span>03</span> Your bottle comes back in ink</li>
+        </ol>
       </div>
+      <footer className="shore-footer">
+        <span>Durable 1:1 replies, not a scroll.</span>
+        <a href="/privacy">Privacy policy</a>
+      </footer>
+      <ShoreMotion />
     </main>
   );
 }

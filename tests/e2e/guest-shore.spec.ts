@@ -53,6 +53,23 @@ test('guest shore renders only public scene and count before auth', async ({ pag
   expect(await page.locator('[data-testid="username"]').count()).toBe(0);
 });
 
+test('shore drawing finishes its paths and reduced motion skips the choreography', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-testid="guest-shore"]')).toHaveClass(/shore-motion-ready/);
+
+  const dashArray = (selector: string): Promise<string> =>
+    page.locator(selector).evaluate((element) => getComputedStyle(element).strokeDasharray);
+  for (const selector of ['.journey-out', '.journey-back', '.shore-ink']) {
+    await expect.poll(() => dashArray(selector), { timeout: 6000 }).toMatch(/^[\d.]+px, 0px$/);
+  }
+  await expect(page.locator('.shore-scene')).toHaveCSS('opacity', '1');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('[data-testid="guest-shore"]')).not.toHaveClass(/shore-motion-ready/);
+  await expect(page.locator('.shore-ink')).toHaveCSS('stroke-dasharray', 'none');
+});
+
 test('keyboard Pi sign-in verifies the access token and locks to /shore', async ({ page }) => {
   const verified = page.waitForRequest(
     (request) => request.url().includes('/api/auth/verify') && request.method() === 'POST',
