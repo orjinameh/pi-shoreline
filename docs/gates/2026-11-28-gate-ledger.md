@@ -26,7 +26,7 @@ Consequence: browser-dependent Tier-A gates are classified A but their **status 
 | 3 | Pi Platform API key issuance (`PI_API_KEY`) | A | closing | `claude-in-chrome` + granted inbox (CAPTCHA/OTP inline) | none | Store under the env-var name in a git-ignored `.env` / shell profile; never commit | blocked — rows 5 and 7 FAIL; user may do directly |
 | 4 | `ship-and-handoff:4.5` prep — write `docs/gates/deployment.md`, pass `npm run check:deploy` | A | closing | Bash + npm gate | none | Only public URLs recorded; no invented values | pending — awaiting consent |
 | 5 | MongoDB Atlas M0 + free Node-capable PaaS signup, env vars (`PI_MODE=sandbox`, `MONGODB_URI`, `PI_API_KEY`, `PI_BASE_URL`, `PORT`, `PRIVACY_CONTACT_EMAIL`), deploy | A | closing | `claude-in-chrome` + Bash/`gh` + granted inbox | none | $0 free tiers only; secret values set in provider UI, never in repo | blocked — rows 5 and 7 FAIL; user may do directly |
-| 6 | Flip `orjinameh/pi-shoreline` private → public | A | closing | `gh` (identity re-read via `gh auth status` first) | none | Intentional source exposure at submission time | pending — awaiting consent |
+| 6 | Flip `orjinameh/pi-shoreline` private → public | A | closing | `gh` (identity re-read via `gh auth status` first) | none | Intentional source exposure at submission time | done — 2026-11-28, `gh auth status` confirmed `orjinameh`, `gh repo edit --visibility public` succeeded; verified `orjinameh/pi-shoreline PUBLIC` |
 | 7 | Capture preview images from the running app; record live URL, privacy URL, logo URL, preview URLs in `docs/gates/deployment.md` | A | closing | Playwright (available via shell) + Bash | none | Public URLs only | blocked — depends on gate 5 |
 | 8 | Demo video production | — | closing | demo-studio seat (not concierge) | — | Submission draft's `demo video URL` comes from here | blocked — demo-studio tollgate FAIL (row 10 ffmpeg, row 5 browser MCP) and gate 2 |
 | 9 | Resolve all `TBD-post-build:` lines in `docs/gates/submission-draft.md` and `README.md`, pass `npm run check:submission` | A | closing | Bash + npm gate | none | Needs gates 5, 7 and 8; never invent URLs | blocked — dependencies unresolved |
@@ -49,4 +49,4 @@ The deploy is therefore **not accepted as a completed gate**. Gates 1 and 4 were
 
 ## Consent record
 
-Gates 1 and 4: user consented on 2026-11-28; execution deferred pending a working redeploy. All other gates: no consent.
+Gates 1 and 4: user consented on 2026-11-28; execution deferred pending a working redeploy. Gate 6: user consented and executed 2026-11-28. All other gates: no consent.
