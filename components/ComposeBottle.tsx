@@ -50,44 +50,52 @@ export function ComposeBottle(): JSX.Element {
 
   return (
     <main data-testid="compose-page">
-      <h1>Compose a bottle</h1>
-      <form onSubmit={(event) => void submit(event)}>
-        <label htmlFor="compose-note">Note</label>
-        <textarea
-          id="compose-note"
-          data-testid="compose-note"
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          maxLength={500}
-          required
-        />
-        <label htmlFor="compose-recipient">Recipient Pi uid</label>
-        <input
-          id="compose-recipient"
-          data-testid="compose-recipient"
-          value={recipientUid}
-          onChange={(event) => setRecipientUid(event.target.value)}
-          aria-describedby="uid-hint"
-          required
-        />
-        <p id="uid-hint" data-testid="uid-hint">
-          Format: P followed by at least 8 digits (Pi uid, not username).
-        </p>
-        <button type="submit" data-testid="send-bottle" disabled={busy}>
-          Send bottle
-        </button>
-      </form>
-      {error !== null && <p role="alert" data-testid="compose-error">{error}</p>}
-      {pendingId !== null && (
-        <section data-testid="pending-tile" data-state="sent" aria-label="Sent bottle pending open">
-          <span aria-hidden="true">⏳</span>
-          <span data-testid="state-label">Pending open</span>
-          <p>Your bottle is waiting to be opened.</p>
-          <button type="button" data-testid="back-to-shore" onClick={() => router.push('/shore')}>
-            Back to shore
+      <div className="page-head">
+        <span className="eyebrow">Set one adrift</span>
+        <h1>Compose a bottle</h1>
+        <p>Only a verified Pioneer can open what you write.</p>
+      </div>
+      <section className="surface">
+        <form className="form-grid" onSubmit={(event) => void submit(event)}>
+          <label htmlFor="compose-note">Note</label>
+          <textarea
+            id="compose-note"
+            data-testid="compose-note"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            maxLength={500}
+            placeholder="Something worth keeping…"
+            required
+          />
+          <label htmlFor="compose-recipient">Recipient Pi uid</label>
+          <input
+            id="compose-recipient"
+            data-testid="compose-recipient"
+            value={recipientUid}
+            onChange={(event) => setRecipientUid(event.target.value)}
+            aria-describedby="uid-hint"
+            placeholder="P12345678"
+            required
+          />
+          <p className="hint" id="uid-hint" data-testid="uid-hint">
+            Format: P followed by at least 8 digits (Pi uid, not username).
+          </p>
+          <button type="submit" data-testid="send-bottle" disabled={busy}>
+            Send bottle
           </button>
-        </section>
-      )}
+        </form>
+        {error !== null && <p role="alert" data-testid="compose-error">{error}</p>}
+        {pendingId !== null && (
+          <section className="pending" data-testid="pending-tile" data-state="sent" aria-label="Sent bottle pending open">
+            <span aria-hidden="true">⏳</span>
+            <strong data-testid="state-label">Pending open</strong>
+            <p>Your bottle is waiting to be opened.</p>
+            <button type="button" data-testid="back-to-shore" onClick={() => router.push('/shore')}>
+              Back to shore
+            </button>
+          </section>
+        )}
+      </section>
     </main>
   );
 }

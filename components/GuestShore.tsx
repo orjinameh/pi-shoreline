@@ -32,14 +32,28 @@ export function GuestShore(): JSX.Element {
   }, []);
 
   return (
-    <main data-testid="guest-shore" aria-label="Pi Shoreline public shore">
-      <section aria-label="Shoreline scene">
-        <p aria-hidden="true">~ ~ ~</p>
+    <main className="shore" data-testid="guest-shore" aria-label="Pi Shoreline public shore">
+      <div className="shore-hero">
+        <span className="eyebrow">A reply that outlives the scroll</span>
         <h1>Pi Shoreline</h1>
-        <p>Someone wrote it. It is still here.</p>
+        <p className="shore-lede">Someone wrote it. It is still here.</p>
+        <p className="shore-lede">
+          A note travels to one verified Pioneer. When a real human replies, the bottle springs
+          back with wet-ink writing — proof that it landed.
+        </p>
+      </div>
+      <section className="shore-scene" aria-label="Shoreline scene">
+        <p className="shore-wave one" aria-hidden="true" />
+        <p className="shore-wave two" aria-hidden="true" />
+        <p className="shore-wave three" aria-hidden="true" />
+        <div className="shore-bottle" aria-hidden="true" />
       </section>
-      <p data-testid="public-bottle-count">Bottles on the shore: {count ?? '…'}</p>
-      {!authenticated && <SignInButton />}
+      <div className="shore-actions">
+        <p className="shore-stat" data-testid="public-bottle-count">
+          Bottles on the shore: <strong>{count ?? '…'}</strong>
+        </p>
+        {!authenticated && <SignInButton />}
+      </div>
     </main>
   );
 }

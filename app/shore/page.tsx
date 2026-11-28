@@ -77,7 +77,11 @@ function ShoreWithParams(): JSX.Element {
 
   return (
     <main>
-      <h1>Pi Shoreline</h1>
+      <div className="page-head">
+        <span className="eyebrow">Sandbox shore</span>
+        <h1>Pi Shoreline</h1>
+        <p>Wait for a reply and watch the bottle come back.</p>
+      </div>
       {showMoneyShot && repliedId !== null && (
         <ReplyBottle
           id={repliedId}

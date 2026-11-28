@@ -43,7 +43,13 @@ export function SignInButton(): JSX.Element {
     setLocking(true);
     try {
       const accessToken = await new Promise<string>((resolve, reject) => {
+        // The Pi web SDK can silently no-op outside Pi Browser. Never leave the
+        // button in a state with no visible feedback.
+        const timer = window.setTimeout(() => {
+          reject(new Error('Pi sign-in did not finish. Open this app in Pi Browser and try again.'));
+        }, 12_000);
         const callback = (auth: PiAuthResult | null, authError: unknown): void => {
+          window.clearTimeout(timer);
           if (authError) {
             reject(new Error('Pi sign-in was cancelled.'));
             return;
@@ -54,7 +60,12 @@ export function SignInButton(): JSX.Element {
           }
           resolve(auth.accessToken);
         };
-        void sdk.authenticate(['username', 'in_app_notifications'], callback);
+        try {
+          void sdk.authenticate(['username', 'in_app_notifications'], callback);
+        } catch (cause) {
+          window.clearTimeout(timer);
+          reject(cause);
+        }
       });
       const response = await fetch('/api/auth/verify', {
         method: 'POST',
@@ -72,9 +83,10 @@ export function SignInButton(): JSX.Element {
   }
 
   return (
-    <div>
+    <div className="signin">
       <motion.button
         type="button"
+        className="sign-in-button"
         data-testid="sign-in-button"
         data-state={locking ? 'locking' : 'idle'}
         onClick={() => void handleSignIn()}
@@ -83,6 +95,9 @@ export function SignInButton(): JSX.Element {
       >
         Sign in with Pi
       </motion.button>
+      {locking && (
+        <p className="signin-hint" data-testid="sign-in-status">Waiting for Pi confirmation…</p>
+      )}
       {error !== null && <p role="alert" data-testid="sign-in-error">{error}</p>}
     </div>
   );

@@ -25,7 +25,7 @@ export function ReplyBottle(props: ReplyBottleProps): JSX.Element {
   const shouldAnimate = state === 'replied' && verifiedReply !== null && props.autoPlay !== false;
 
   return (
-    <section aria-label="Replied bottle shelf">
+    <section className="reply-shelf" aria-label="Replied bottle shelf">
       <style>{`
         [data-testid="reply-bottle"]:focus-visible{outline:3px solid #0b3d91;outline-offset:2px}
         @keyframes shoreline-wet-ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -33,6 +33,7 @@ export function ReplyBottle(props: ReplyBottleProps): JSX.Element {
       `}</style>
       <motion.button
         type="button"
+        className="reply-card"
         data-testid="reply-bottle"
         data-state={state}
         data-motion={shouldAnimate ? 'full' : 'idle'}
@@ -43,6 +44,7 @@ export function ReplyBottle(props: ReplyBottleProps): JSX.Element {
         transition={shouldAnimate ? { ...MOTION.spring, delay: 0.9 } : { duration: 0 }}
       >
         <motion.span
+          className="cork"
           data-testid="cork"
           aria-hidden="true"
           initial={shouldAnimate ? { y: 0, rotate: 0 } : false}
@@ -64,12 +66,14 @@ export function ReplyBottle(props: ReplyBottleProps): JSX.Element {
             transition={shouldAnimate ? { duration: 0.48, delay: 0.42, ease: MOTION.inkEase } : { duration: 0 }}
           />
         </svg>
-        <span data-testid="state-label">↩ Replied — verified reply</span>
+        <span className="state-label" data-testid="state-label">↩ Replied — verified reply</span>
         <blockquote data-testid="original-note">{props.note}</blockquote>
         {verifiedReply !== null && (
-          <div data-testid="verified-reply">
+          <div className="verified-reply" data-testid="verified-reply">
             <p data-testid="reply-text">{verifiedReply.text}</p>
-            <p data-testid="verified-username">Verified Pi username: {verifiedReply.authorUsername}</p>
+            <p className="verified-username" data-testid="verified-username">
+              Verified Pi username: {verifiedReply.authorUsername}
+            </p>
           </div>
         )}
       </motion.button>

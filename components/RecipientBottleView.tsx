@@ -126,7 +126,7 @@ export function RecipientBottleView(props: { id: string }): JSX.Element {
         ? 'This bottle was not found.'
         : 'Notification delivery failed.';
     return (
-      <main data-testid="recipient-error" data-code={errorCode ?? 'unknown'}>
+      <main className="surface recipient" data-testid="recipient-error" data-code={errorCode ?? 'unknown'}>
         <h1>Bottle unavailable</h1>
         <p role="alert" data-testid="error-label">⛔ {label}</p>
         <button type="button" data-testid="notify-retry" onClick={() => void retry()}>
@@ -138,16 +138,21 @@ export function RecipientBottleView(props: { id: string }): JSX.Element {
 
   if (phase === 'opening' || record === null) {
     return (
-      <main data-testid="bottle-opening">
-        <span data-testid="cork" aria-hidden="true">▣ Cork</span>
+      <main className="surface recipient" data-testid="bottle-opening">
+        <span className="cork" data-testid="cork" aria-hidden="true">▣ Cork</span>
         <p>Opening bottle…</p>
       </main>
     );
   }
 
   return (
-    <main data-testid="recipient-bottle" data-state={phase === 'done' ? 'replied' : 'opened'}>
+    <main className="surface recipient" data-testid="recipient-bottle" data-state={phase === 'done' ? 'replied' : 'opened'}>
+      <div className="page-head">
+        <span className="eyebrow">Opened by a verified Pioneer</span>
+        <h1>A bottle for you</h1>
+      </div>
       <motion.span
+        className="cork"
         data-testid="cork"
         aria-hidden="true"
         initial={{ y: 0, rotate: 0 }}
@@ -156,21 +161,22 @@ export function RecipientBottleView(props: { id: string }): JSX.Element {
       >
         ▣ Cork
       </motion.span>
-      <h1>A bottle for you</h1>
-      <blockquote data-testid="original-note">{record.note}</blockquote>
+      <blockquote className="note-card" data-testid="original-note">{record.note}</blockquote>
       {phase === 'done' && record.reply !== null ? (
-        <section data-testid="two-sided-record">
+        <section className="two-sided" data-testid="two-sided-record">
           <p data-testid="reply-text">{record.reply.text}</p>
           <p>Verified reply from {record.reply.authorUsername}</p>
-          {record.replyBottleId !== null && (
-            <Link data-testid="new-bottle-link" href={`/bottle/${record.replyBottleId}`}>
-              See the new bottle
-            </Link>
-          )}
-          <Link data-testid="return-to-shore" href="/shore">Return to shore</Link>
+          <div className="actions">
+            {record.replyBottleId !== null && (
+              <Link className="button-link" data-testid="new-bottle-link" href={`/bottle/${record.replyBottleId}`}>
+                See the new bottle
+              </Link>
+            )}
+            <Link className="button-link secondary" data-testid="return-to-shore" href="/shore">Return to shore</Link>
+          </div>
         </section>
       ) : (
-        <form onSubmit={(event) => void submitReply(event)}>
+        <form className="form-grid" onSubmit={(event) => void submitReply(event)}>
           <label htmlFor="reply-text">Your reply</label>
           <textarea
             id="reply-text"
@@ -178,6 +184,7 @@ export function RecipientBottleView(props: { id: string }): JSX.Element {
             value={replyText}
             onChange={(event) => setReplyText(event.target.value)}
             maxLength={500}
+            placeholder="Write back so it comes full circle…"
             required
           />
           <button type="submit" data-testid="reply-submit" disabled={phase === 'replying'}>

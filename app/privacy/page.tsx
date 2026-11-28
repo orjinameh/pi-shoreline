@@ -6,14 +6,14 @@ export function PrivacyPage(): JSX.Element {
   const configuredContact = process.env[privacyContactEnvName];
 
   return (
-    <main className="mx-auto max-w-2xl p-6 leading-relaxed">
-      <h1 className="mb-4 text-2xl font-semibold">Privacy Policy</h1>
-      <p className="mb-4">
+    <main className="surface privacy">
+      <h1>Privacy Policy</h1>
+      <p>
         Data collection is essential-only: no payment data and no third-party login. We store
         only your Pi uid and Pi username from the verified Pi access token, the bottle notes
         and replies you create, and the session token that keeps you signed in.
       </p>
-      <p className="mb-4">
+      <p>
         retention: bottle records persist so the two-sided exchange remains available to the
         two verified Pioneers; session tokens expire. To request deletion of your data,
         contact the privacy address configured through the <code>{privacyContactEnvName}</code>

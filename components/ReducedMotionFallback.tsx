@@ -13,7 +13,7 @@ interface ReplyBottleProps { id: string; status: BottleStatus; note: string; rep
 // Provides: function ReducedMotionFallback(props: ReplyBottleProps): JSX.Element
 export function ReducedMotionFallback(props: ReplyBottleProps): JSX.Element {
   return (
-    <section aria-label="Replied bottle, reduced motion">
+    <section className="reply-shelf" aria-label="Replied bottle, reduced motion">
       <style>{`
         [data-testid="reply-bottle"]:focus-visible{outline:3px solid #0b3d91;outline-offset:2px}
         @keyframes shoreline-crossfade{from{opacity:0}to{opacity:1}}
@@ -21,6 +21,7 @@ export function ReducedMotionFallback(props: ReplyBottleProps): JSX.Element {
       `}</style>
       <motion.button
         type="button"
+        className="reply-card"
         data-testid="reply-bottle"
         data-state={props.status}
         data-motion="reduced"
@@ -29,16 +30,18 @@ export function ReducedMotionFallback(props: ReplyBottleProps): JSX.Element {
         transition={{ duration: MOTION.reducedMs / 1000 }}
         style={{ transform: 'none' }}
       >
-        <span data-testid="cork" aria-hidden="true">▣ Cork</span>
+        <span className="cork" data-testid="cork" aria-hidden="true">▣ Cork</span>
         <svg data-testid="wet-ink" viewBox="0 0 2 2" width="2" height="2" aria-hidden="true">
           <path d="M0 1 L2 1" stroke="#1d4ed8" strokeDashoffset="0" />
         </svg>
-        <span data-testid="state-label">↩ Replied — verified reply</span>
+        <span className="state-label" data-testid="state-label">↩ Replied — verified reply</span>
         <blockquote>{props.note}</blockquote>
         {props.reply !== null && (
-          <div data-testid="verified-reply">
+          <div className="verified-reply" data-testid="verified-reply">
             <p data-testid="reply-text">{props.reply.text}</p>
-            <p data-testid="verified-username">Verified Pi username: {props.reply.authorUsername}</p>
+            <p className="verified-username" data-testid="verified-username">
+              Verified Pi username: {props.reply.authorUsername}
+            </p>
           </div>
         )}
       </motion.button>
