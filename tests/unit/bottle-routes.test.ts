@@ -184,18 +184,26 @@ describe('bottle routes', () => {
 
   it('GET /api/bottles returns the partitioned inbox', async () => {
     const seeds = [
-      fixture({ id: 'sent-1' }),
-      fixture({ id: 'received-1', senderUid: OUTSIDER, senderUsername: 'carol', recipientUid: SENDER }),
-      fixture({ id: 'replied-1', status: 'replied', replyBottleId: 'reply-1' }),
+      fixture({ id: 'sent-1', createdAt: '2026-11-28T12:00:00.000Z' }),
+      fixture({ id: 'received-1', senderUid: OUTSIDER, senderUsername: 'carol', recipientUid: SENDER, createdAt: '2026-11-28T13:00:00.000Z' }),
+      fixture({ id: 'replied-1', status: 'replied', replyBottleId: 'reply-1', createdAt: '2026-11-28T11:00:00.000Z' }),
     ];
     setup(seeds);
     const response = await getInbox(authed('http://localhost/api/bottles'));
 
     expect(response.status).toBe(200);
-    const body = (await response.json()) as { sent: BottleRecord[]; received: BottleRecord[]; replied: BottleRecord[] };
+    const body = (await response.json()) as {
+      sent: BottleRecord[];
+      received: BottleRecord[];
+      replied: BottleRecord[];
+      bottles: BottleRecord[];
+    };
     expect(body.sent.map((bottle) => bottle.id)).toEqual(['sent-1']);
     expect(body.received.map((bottle) => bottle.id)).toEqual(['received-1']);
     expect(body.replied.map((bottle) => bottle.id)).toEqual(['replied-1']);
+    expect(body.bottles.map((bottle) => bottle.id)).toEqual(['received-1', 'sent-1', 'replied-1']);
+    expect(body.bottles).toHaveLength(3);
+    expect(new Set(body.bottles.map((bottle) => bottle.id))).toEqual(new Set(['sent-1', 'received-1', 'replied-1']));
   });
 
   it('GET /api/bottles/:id returns 404, 403 for non-recipients and 200 for the recipient', async () => {

@@ -150,11 +150,17 @@ describe('auth routes', () => {
       new Request('http://localhost/api/session', { headers: { cookie: `pi_session=${session.token}` } }),
     );
     expect(authed.status).toBe(200);
-    expect(await authed.json()).toEqual({ uid: 'P12345678', username: 'alice' });
+    expect(await authed.json()).toEqual({
+      authenticated: true,
+      uid: 'P12345678',
+      username: 'alice',
+      publicBottleCount: 0,
+      user: { uid: 'P12345678', username: 'alice' },
+    });
 
     const guest = await sessionGet(new Request('http://localhost/api/session'));
     expect(guest.status).toBe(200);
-    expect(await guest.json()).toEqual({ user: null });
+    expect(await guest.json()).toEqual({ authenticated: false, publicBottleCount: 0, user: null });
   });
 
   it('getSession returns null for unknown and expired tokens', async () => {

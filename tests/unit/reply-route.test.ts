@@ -35,6 +35,7 @@ function setup(options: { transactional?: boolean; attachFails?: boolean; notify
   const bottles = new Map<string, BottleRecord>();
   const notifyCalls: NotifyInput[] = [];
   const insertCalls: NewBottleInput[] = [];
+  const attachReplyCalls: Array<{ id: string; reply: BottleRecord['reply']; replyBottleId: string }> = [];
   let transactionRuns = 0;
   let current = { uid: RECIPIENT, username: 'bob' };
 
@@ -55,6 +56,7 @@ function setup(options: { transactional?: boolean; attachFails?: boolean; notify
       return null;
     },
     async attachReply(id, reply, replyBottleId) {
+      attachReplyCalls.push({ id, reply, replyBottleId });
       if (options.attachFails === true) {
         return null;
       }
@@ -111,6 +113,7 @@ function setup(options: { transactional?: boolean; attachFails?: boolean; notify
     bottles,
     notifyCalls,
     insertCalls,
+    attachReplyCalls,
     transactionRuns: () => transactionRuns,
     setUser(uid: string, username: string) {
       current = { uid, username };
@@ -156,7 +159,7 @@ describe('reply route', () => {
   });
 
   it('uses the session identity, marks the original replied and creates the return bottle', async () => {
-    const { bottles, notifyCalls, insertCalls, transactionRuns } = setup();
+    const { bottles, notifyCalls, insertCalls, attachReplyCalls, transactionRuns } = setup();
     bottles.set('b-1', fixture());
 
     const response = await postReply(
@@ -190,6 +193,9 @@ describe('reply route', () => {
       replyToId: 'b-1',
       status: 'sent',
     });
+    expect(bottles.has(body.replyBottle.id)).toBe(true);
+    expect(body.replyBottle.id).toBe(body.original.replyBottleId);
+    expect(bottles.get('b-1')?.replyBottleId).toBe(body.replyBottle.id);
     expect(insertCalls).toEqual([
       {
         senderUid: RECIPIENT,
@@ -206,6 +212,18 @@ describe('reply route', () => {
         title: 'Your bottle came back',
         body: 'bob replied to your bottle',
         subroute: '/shore?replied=b-1',
+      },
+    ]);
+    expect(attachReplyCalls).toEqual([
+      {
+        id: 'b-1',
+        reply: {
+          text: 'thanks!',
+          authorUid: RECIPIENT,
+          authorUsername: 'bob',
+          createdAt: body.original.reply?.createdAt ?? '',
+        },
+        replyBottleId: body.replyBottle.id,
       },
     ]);
     expect(body.notify).toEqual({ delivered: true });

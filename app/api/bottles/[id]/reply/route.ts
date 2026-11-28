@@ -16,7 +16,7 @@ interface ReplyPair {
   replyBottle: BottleRecord;
 }
 
-async function commitReply(repository: BottleRepository, pair: ReplyPair): Promise<void> {
+async function commitReply(repository: BottleRepository, pair: ReplyPair): Promise<BottleRecord> {
   const reply = pair.original.reply;
   if (reply === null) {
     throw new Error('Reply record missing from the domain result');
@@ -30,9 +30,10 @@ async function commitReply(repository: BottleRepository, pair: ReplyPair): Promi
     replyToId: pair.replyBottle.replyToId,
   };
 
+  let saved: BottleRecord | null = null;
   const work = async (): Promise<void> => {
-    await repository.insert(insertInput);
-    const attached = await repository.attachReply(pair.original.id, reply, pair.replyBottle.id);
+    saved = await repository.insert(insertInput);
+    const attached = await repository.attachReply(pair.original.id, reply, saved.id);
     if (attached === null) {
       throw new Error('Original bottle was not attached to its reply');
     }
@@ -43,9 +44,14 @@ async function commitReply(repository: BottleRepository, pair: ReplyPair): Promi
   };
   if (typeof transactional.withTransaction === 'function') {
     await transactional.withTransaction(work);
-    return;
+  } else {
+    await work();
   }
-  await work();
+
+  if (saved === null) {
+    throw new Error('Reply bottle was not persisted');
+  }
+  return saved;
 }
 
 export async function POST(
@@ -95,23 +101,27 @@ export async function POST(
     replyBottleId,
   });
 
+  let saved: BottleRecord;
   try {
-    await commitReply(bottleRepository, pair);
+    saved = await commitReply(bottleRepository, pair);
   } catch {
     return errorResponse(409, 'Reply could not be stored with its return bottle', 'conflict');
   }
 
+  const originalWithReplyId: BottleRecord = { ...pair.original, replyBottleId: saved.id };
+  const replyBottleWithSavedId: BottleRecord = { ...pair.replyBottle, id: saved.id };
+
   let notify: { delivered: boolean; error?: string };
   try {
     notify = await piPlatform.notify({
-      userUid: pair.original.senderUid,
+      userUid: originalWithReplyId.senderUid,
       title: 'Your bottle came back',
-      body: `${pair.original.reply?.authorUsername ?? 'A Pioneer'} replied to your bottle`,
-      subroute: `/shore?replied=${pair.original.id}`,
+      body: `${originalWithReplyId.reply?.authorUsername ?? 'A Pioneer'} replied to your bottle`,
+      subroute: `/shore?replied=${originalWithReplyId.id}`,
     });
   } catch (error) {
     notify = { delivered: false, error: error instanceof Error ? error.message : 'Notification failed' };
   }
 
-  return Response.json({ original: pair.original, replyBottle: pair.replyBottle, notify });
+  return Response.json({ original: originalWithReplyId, replyBottle: replyBottleWithSavedId, notify });
 }

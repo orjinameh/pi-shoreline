@@ -63,6 +63,14 @@ export async function GET(request: Request): Promise<Response> {
   if (session === null) {
     return errorResponse(401, 'Sign in with Pi to see your inbox', 'unauthenticated');
   }
-  const bottles = await getApiDependencies().bottleRepository.listForUser(session.uid);
-  return Response.json(buildInbox(bottles, session.uid));
+  const records = await getApiDependencies().bottleRepository.listForUser(session.uid);
+  const inbox = buildInbox(records, session.uid);
+  const bottles = [...inbox.sent, ...inbox.received, ...inbox.replied].sort((a, b) => {
+    const createdDiff = Date.parse(b.createdAt) - Date.parse(a.createdAt);
+    if (createdDiff !== 0) {
+      return createdDiff;
+    }
+    return a.id.localeCompare(b.id);
+  });
+  return Response.json({ ...inbox, bottles });
 }
