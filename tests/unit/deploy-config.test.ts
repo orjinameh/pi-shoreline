@@ -11,6 +11,9 @@ const read = (relativePath: string): string =>
 describe('deploy configuration', () => {
   it('sets the PiNet CSP headers and never sets X-Frame-Options', () => {
     const config = read('next.config.ts');
+    // Next.js injects inline RSC bootstrap scripts; without 'unsafe-inline' (or a nonce)
+    // the production CSP blocks hydration and every client component stays inert.
+    expect(config).toContain("script-src 'self' 'unsafe-inline' https://sdk.minepi.com");
     expect(config).toContain("frame-ancestors 'self' https://*.pinet.com https://*.minepi.com");
     expect(config).toContain(
       "connect-src 'self' https://sdk.minepi.com https://socialchain.app https://api.minepi.com",

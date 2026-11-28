@@ -6,7 +6,7 @@ import type { NextConfig } from 'next';
 
 const PI_NET_CSP = [
   "default-src 'self'",
-  "script-src 'self' https://sdk.minepi.com",
+  "script-src 'self' 'unsafe-inline' https://sdk.minepi.com",
   "connect-src 'self' https://sdk.minepi.com https://socialchain.app https://api.minepi.com",
   "frame-ancestors 'self' https://*.pinet.com https://*.minepi.com",
   "img-src 'self' data:",
