@@ -3,6 +3,7 @@
 import type { JSX } from 'react';
 import { useEffect, useState } from 'react';
 import { SignInButton } from './SignInButton';
+import { ShoreIllustration } from './ShoreIllustration';
 
 // Requires: GET /api/session
 interface SessionPayload {
@@ -43,10 +44,7 @@ export function GuestShore(): JSX.Element {
         </p>
       </div>
       <section className="shore-scene" aria-label="Shoreline scene">
-        <p className="shore-wave one" aria-hidden="true" />
-        <p className="shore-wave two" aria-hidden="true" />
-        <p className="shore-wave three" aria-hidden="true" />
-        <div className="shore-bottle" aria-hidden="true" />
+        <ShoreIllustration />
       </section>
       <div className="shore-actions">
         <p className="shore-stat" data-testid="public-bottle-count">

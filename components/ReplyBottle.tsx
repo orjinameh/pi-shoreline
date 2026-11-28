@@ -53,13 +53,18 @@ export function ReplyBottle(props: ReplyBottleProps): JSX.Element {
         >
           ▣ Cork
         </motion.span>
-        <svg viewBox="0 0 120 60" width="120" height="60" aria-hidden="true">
-          <path d="M60 8 C 40 20, 30 40, 18 52" fill="none" stroke="#3b2314" strokeWidth="2" />
+        <svg viewBox="0 0 160 80" width="160" height="80" aria-hidden="true">
+          {/* Evidence artifact: the real Pi identity call behind the ink. */}
+          <rect x="28" y="2" width="104" height="16" rx="4" fill="#1e293b" />
+          <text x="80" y="13" fill="#22c55e" fontSize="8" fontFamily="monospace" textAnchor="middle">
+            GET /v2/me
+          </text>
+          <path d="M104 28 C 84 36, 68 52, 42 70" fill="none" stroke="#1e3a5f" strokeWidth="2" />
           <motion.path
             data-testid="wet-ink"
-            d="M60 8 C 40 20, 30 40, 18 52"
+            d="M104 28 C 84 36, 68 52, 42 70"
             fill="none"
-            stroke="#1d4ed8"
+            stroke="#1e40af"
             strokeWidth="3"
             initial={shouldAnimate ? { pathLength: 0 as unknown as CustomValueType } : false}
             animate={{ pathLength: 1 as unknown as CustomValueType }}

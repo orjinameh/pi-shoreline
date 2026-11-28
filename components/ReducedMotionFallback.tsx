@@ -32,7 +32,7 @@ export function ReducedMotionFallback(props: ReplyBottleProps): JSX.Element {
       >
         <span className="cork" data-testid="cork" aria-hidden="true">▣ Cork</span>
         <svg data-testid="wet-ink" viewBox="0 0 2 2" width="2" height="2" aria-hidden="true">
-          <path d="M0 1 L2 1" stroke="#1d4ed8" strokeDashoffset="0" />
+          <path d="M0 1 L2 1" stroke="#1e40af" strokeDashoffset="0" />
         </svg>
         <span className="state-label" data-testid="state-label">↩ Replied — verified reply</span>
         <blockquote>{props.note}</blockquote>
