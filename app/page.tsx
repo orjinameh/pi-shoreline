@@ -1,10 +1,15 @@
-import type * as React from 'react';
+'use client';
 
-export default function Home(): React.JSX.Element {
+// Requires: function PiSdkLoader(): JSX.Element (foundation Task 1.2)
+import type { JSX } from 'react';
+import { PiSdkLoader } from '../components/PiSdkLoader';
+import { GuestShore } from '../components/GuestShore';
+
+export default function HomePage(): JSX.Element {
   return (
-    <main>
-      <h1>Pi Shoreline</h1>
-      <p>A durable reply bottle for verified Pioneers.</p>
-    </main>
+    <>
+      <PiSdkLoader />
+      <GuestShore />
+    </>
   );
 }

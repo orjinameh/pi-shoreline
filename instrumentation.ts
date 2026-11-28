@@ -1,30 +1,55 @@
-import { setApiDependencies } from './lib/auth/session';
-import { createMockRepository } from './lib/bottle/mock-repository';
-import { createMongoRepository } from './lib/bottle/mongo-repository';
-import { loadConfig } from './lib/config';
-import { createMockPiPlatform } from './lib/pi/mock';
-import { createRealPiPlatform } from './lib/pi/real';
-import { createMockSessionStore } from './lib/session/mock-store';
-import { createMongoSessionStore } from './lib/session/mongo-store';
+import type { ApiDependencies } from './lib/auth/session';
 
 export async function register(): Promise<void> {
-  const config = loadConfig(process.env);
-  if (config.piMode === 'mock') {
-    setApiDependencies({
-      piPlatform: createMockPiPlatform(),
-      sessionStore: createMockSessionStore(),
-      bottleRepository: createMockRepository([]),
-    });
+  // Edge builds compile instrumentation too; keep all server-only modules behind
+  // this runtime guard so they are never resolved in the Edge runtime.
+  if (process.env.NEXT_RUNTIME !== 'nodejs') {
     return;
   }
 
-  const [bottleRepository, sessionStore] = await Promise.all([
-    createMongoRepository(config.mongoUri),
-    createMongoSessionStore(config.mongoUri),
-  ]);
-  setApiDependencies({
-    piPlatform: createRealPiPlatform(config),
-    sessionStore,
-    bottleRepository,
-  });
+  // A positively-guarded block is required: the Edge compiler replaces
+  // NEXT_RUNTIME with "edge" and drops this branch (and its imports) entirely.
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const [
+      { setApiDependencies },
+      { loadConfig },
+      { createMockRepository },
+      { createMongoRepository },
+      { createMockPiPlatform },
+      { createRealPiPlatform },
+      { createMockSessionStore },
+      { createMongoSessionStore },
+    ] = await Promise.all([
+      import('./lib/auth/session'),
+      import('./lib/config'),
+      import('./lib/bottle/mock-repository'),
+      import('./lib/bottle/mongo-repository'),
+      import('./lib/pi/mock'),
+      import('./lib/pi/real'),
+      import('./lib/session/mock-store'),
+      import('./lib/session/mongo-store'),
+    ]);
+
+    const config = loadConfig(process.env);
+    if (config.piMode === 'mock') {
+      const dependencies: ApiDependencies = {
+        piPlatform: createMockPiPlatform(),
+        sessionStore: createMockSessionStore(),
+        bottleRepository: createMockRepository([]),
+      };
+      setApiDependencies(dependencies);
+      return;
+    }
+
+    const [bottleRepository, sessionStore] = await Promise.all([
+      createMongoRepository(config.mongoUri),
+      createMongoSessionStore(config.mongoUri),
+    ]);
+    const dependencies: ApiDependencies = {
+      piPlatform: createRealPiPlatform(config),
+      sessionStore,
+      bottleRepository,
+    };
+    setApiDependencies(dependencies);
+  }
 }
