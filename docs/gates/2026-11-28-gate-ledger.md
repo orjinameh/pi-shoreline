@@ -37,6 +37,16 @@ Consequence: browser-dependent Tier-A gates are classified A but their **status 
 
 Dependencies first: **2** (human accounts) → **3/5** (key, signup, deploy) → **6** (public repo) → **7/8** (preview images and video) → **9** (resolve draft) → **10** (form draft) → **11** (human Submit). Gates 1 and 4 are documentation prep only and can be run as soon as consented.
 
+## Live probe observation (2026-11-28)
+
+The user supplied `https://pi-shoreline.vercel.app` as a deploy URL. Read-only probes found:
+
+- `/`, `/privacy`, `/logo.svg` → 200, PiNet CSP present, no `X-Frame-Options`.
+- Production CSP blocked Next.js inline bootstrap scripts → app never hydrated (fixed in code at `74e14f3`; **redeploy required**).
+- `/api/session` timed out and `/bottle/nonexistent` returned 500. Reproduced locally: `PI_MODE=sandbox` with no reachable `MONGODB_URI` makes `instrumentation.ts` block on `client.connect()` to the default `mongodb://127.0.0.1:27017`, hanging all requests. Gate 5's `MONGODB_URI` must be set to a reachable Atlas M0 URI and the app redeployed.
+
+The deploy is therefore **not accepted as a completed gate**. Gates 1 and 4 were consented by the user but not executed; they remain pending until the redeploy is verified.
+
 ## Consent record
 
-None yet. No gate in this ledger has been executed.
+Gates 1 and 4: user consented on 2026-11-28; execution deferred pending a working redeploy. All other gates: no consent.
