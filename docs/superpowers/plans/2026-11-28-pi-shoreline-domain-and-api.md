@@ -1126,8 +1126,8 @@ export async function GET(
 `app/api/bottles/[id]/open/route.ts`:
 
 ```ts
-import { errorResponse, getApiDependencies, getSession } from '../../../../lib/auth/session';
-import { assertCanOpen, DomainError } from '../../../../lib/bottle/domain';
+import { errorResponse, getApiDependencies, getSession } from '../../../../../lib/auth/session';
+import { assertCanOpen, DomainError } from '../../../../../lib/bottle/domain';
 
 export async function POST(
   request: Request,
