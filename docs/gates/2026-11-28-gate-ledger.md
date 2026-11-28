@@ -21,10 +21,10 @@ Consequence: browser-dependent Tier-A gates are classified A but their **status 
 
 | # | Gate | Tier | Pass | Tool plan | Human moment | Risk note | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | `ship-and-handoff:4.4` prep — write `docs/gates/pi-sandbox-accounts.md`, pass `npm run check:registration` | A | closing | Bash + npm gate | none | Checklist only; no uid, username or token in repo | pending — awaiting consent |
+| 1 | `ship-and-handoff:4.4` prep — write `docs/gates/pi-sandbox-accounts.md`, pass `npm run check:registration` | A | closing | Bash + npm gate | none | Checklist only; no uid, username or token in repo | done — 2026-11-28, prep doc written, `npm run check:registration` PASS |
 | 2 | Developer Web Console sandbox app, two genuine sandbox Pi accounts (sender + recipient), registered development URL, Pi Sign-in verified in Pi Browser (4.4 human actions) | C | closing | human in Pi Browser + Developer Web Console | user creates both accounts, verifies sign-in, registers URL | Identity accounts; credentials stay in user-held storage | pending — human-only; prerequisite for the real money shot |
 | 3 | Pi Platform API key issuance (`PI_API_KEY`) | A | closing | `claude-in-chrome` + granted inbox (CAPTCHA/OTP inline) | none | Store under the env-var name in a git-ignored `.env` / shell profile; never commit | blocked — rows 5 and 7 FAIL; user may do directly |
-| 4 | `ship-and-handoff:4.5` prep — write `docs/gates/deployment.md`, pass `npm run check:deploy` | A | closing | Bash + npm gate | none | Only public URLs recorded; no invented values | pending — awaiting consent |
+| 4 | `ship-and-handoff:4.5` prep — write `docs/gates/deployment.md`, pass `npm run check:deploy` | A | closing | Bash + npm gate | none | Only public URLs recorded; no invented values | done — 2026-11-28, prep doc written, `npm run check:deploy` PASS |
 | 5 | MongoDB Atlas M0 + free Node-capable PaaS signup, env vars (`PI_MODE=sandbox`, `MONGODB_URI`, `PI_API_KEY`, `PI_BASE_URL`, `PORT`, `PRIVACY_CONTACT_EMAIL`), deploy | A | closing | `claude-in-chrome` + Bash/`gh` + granted inbox | none | $0 free tiers only; secret values set in provider UI, never in repo | blocked — rows 5 and 7 FAIL; user may do directly |
 | 6 | Flip `orjinameh/pi-shoreline` private → public | A | closing | `gh` (identity re-read via `gh auth status` first) | none | Intentional source exposure at submission time | done — 2026-11-28, `gh auth status` confirmed `orjinameh`, `gh repo edit --visibility public` succeeded; verified `orjinameh/pi-shoreline PUBLIC` |
 | 7 | Capture preview images from the running app; record live URL, privacy URL, logo URL, preview URLs in `docs/gates/deployment.md` | A | closing | Playwright (available via shell) + Bash | none | Public URLs only | blocked — depends on gate 5 |
@@ -45,7 +45,15 @@ The user supplied `https://pi-shoreline.vercel.app` as a deploy URL. Read-only p
 - Production CSP blocked Next.js inline bootstrap scripts → app never hydrated (fixed in code at `74e14f3`; **redeploy required**).
 - `/api/session` timed out and `/bottle/nonexistent` returned 500. Reproduced locally: `PI_MODE=sandbox` with no reachable `MONGODB_URI` makes `instrumentation.ts` block on `client.connect()` to the default `mongodb://127.0.0.1:27017`, hanging all requests. Gate 5's `MONGODB_URI` must be set to a reachable Atlas M0 URI and the app redeployed.
 
-The deploy is therefore **not accepted as a completed gate**. Gates 1 and 4 were consented by the user but not executed; they remain pending until the redeploy is verified.
+That finding was superseded after the redeploy of `7c93d6d`. Gates 1 and 4 were consented by the user and are now complete; the live URL is healthy and serving the current build.
+
+## Live verification after the layout/motion push (2026-11-28)
+
+- Vercel began serving the new server-rendered shore (marker `shore-dock`) about 35 seconds after the push of `7c93d6d`.
+- `/api/health` returned `ok: true`, `piMode: sandbox`, `dependenciesReady: true`, `bootError: null`, `configError: null`, `mongoUriScheme: mongodb+srv`, `piApiKeySet: false`.
+- `/api/auth/verify` with a fake token returned 502 `upstream_unavailable` with a sanitized body.
+- Gate 1 doc `docs/gates/pi-sandbox-accounts.md` and gate 4 doc `docs/gates/deployment.md` were written; both npm prep checks pass.
+- `PI_API_KEY` is still unset, so Notification Center delivery remains blocked; two real sandbox Pi accounts and final registration remain human gate 2.
 
 ## Root cause and fix (2026-11-28, after live re-probe)
 
@@ -65,4 +73,4 @@ before the live URL can be accepted.
 
 ## Consent record
 
-Gates 1 and 4: user consented on 2026-11-28; execution deferred pending a working redeploy. Gate 6: user consented and executed 2026-11-28. All other gates: no consent.
+Gates 1 and 4: user consented on 2026-11-28 and executed after the redeploy was verified healthy. Gate 6: user consented and executed 2026-11-28. All other gates: no consent.
