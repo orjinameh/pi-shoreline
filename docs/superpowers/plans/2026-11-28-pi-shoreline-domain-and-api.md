@@ -1917,7 +1917,8 @@ export async function POST(
 
 ```ts
 import { setApiDependencies } from './lib/auth/session';
-import { createMockRepository, createMongoRepository } from './lib/bottle/repository';
+import { createMockRepository } from './lib/bottle/mock-repository';
+import { createMongoRepository } from './lib/bottle/mongo-repository';
 import { loadConfig } from './lib/config';
 import { createMockPiPlatform } from './lib/pi/mock';
 import { createRealPiPlatform } from './lib/pi/real';
