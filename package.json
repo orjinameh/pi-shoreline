@@ -1,0 +1,39 @@
+{
+  "name": "pi-shoreline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "check:readme": "node scripts/check-readme.mjs",
+    "check:human-gates": "node scripts/check-human-gates.mjs",
+    "check:registration": "node scripts/check-registration.mjs",
+    "check:deploy": "node scripts/check-deploy.mjs",
+    "check:submission": "node scripts/check-submission.mjs"
+  },
+  "dependencies": {
+    "framer-motion": "^11.15.0",
+    "mongodb": "^6.12.0",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^20.17.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "mongodb-memory-server": "^10.1.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}
