@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pi Shoreline bottle">
+  <rect width="64" height="64" rx="14" fill="#0b3d5c"/>
+  <path d="M27 8h10v9l5 7v20a7 7 0 0 1-7 7h-6a7 7 0 0 1-7-7V24l5-7z" fill="#f6f1e7"/>
+  <path d="M26 17h12" stroke="#0b3d5c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M29 35c4-5 7 5 11 0" fill="none" stroke="#1d7fa8" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="46" r="3" fill="#1d7fa8"/>
+</svg>
